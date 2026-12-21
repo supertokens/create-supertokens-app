@@ -90,6 +90,14 @@ export async function downloadExternalApp(locations: DownloadLocations, folderNa
     );
 }
 
+export function ensureAppFolderDoesNotExist(folderName: string): void {
+    if (fs.existsSync(path.resolve(folderName))) {
+        const error = new Error(`A folder with name "${folderName}" already exists`);
+        (error as any).skipGithubLink = true;
+        throw error;
+    }
+}
+
 export async function downloadApp(locations: DownloadLocations, folderName: string): Promise<void> {
     const __dirname = path.resolve();
     const projectDirectory = __dirname + `/${folderName}`;
