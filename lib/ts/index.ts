@@ -2,7 +2,13 @@
 import inquirer from "inquirer";
 import { getQuestions } from "./config.js";
 import { Answers, DownloadLocations, UserFlags, UserFlagsRaw } from "./types.js";
-import { getDownloadLocationFromAnswers, downloadApp, setupProject, runProjectOrPrintStartCommand } from "./utils.js";
+import {
+    ensureAppFolderDoesNotExist,
+    getDownloadLocationFromAnswers,
+    downloadApp,
+    setupProject,
+    runProjectOrPrintStartCommand,
+} from "./utils.js";
 import { downloadAppFromLocal, shouldUseLocalTemplates } from "../../util/localScaffolder.js";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
@@ -235,6 +241,10 @@ async function run() {
         }
 
         console.log("");
+        // The prompt checks this too, but it is skipped when the name comes from a flag.
+        // This has to run before the download, because a failed download deletes the folder.
+        ensureAppFolderDoesNotExist(answers.appname);
+
         const downloadSpinner = Ora({
             spinner: "dots10",
             text: "Downloading files",
